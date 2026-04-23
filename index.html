@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق الملاحظات الذكي</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Lock Screen -->
+    <div id="lockScreen" class="lock-screen active">
+        <div class="lock-container">
+            <div class="lock-icon">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h2>تطبيق الملاحظات الذكي</h2>
+            <p>أدخل كلمة المرور للوصول</p>
+            <input type="password" id="lockPassword" placeholder="كلمة المرور" class="lock-input">
+            <button id="unlockBtn" class="lock-btn">فتح التطبيق</button>
+            <p class="lock-info">كلمة المرور الافتراضية: <strong>1234</strong></p>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appContainer" class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>📝 ملاحظاتي</h1>
+                <div class="header-controls">
+                    <button id="themeToggle" class="theme-btn" title="تبديل الوضع">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button id="settingsBtn" class="settings-btn" title="الإعدادات">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="search-filter-container">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="ابحث عن ملاحظة...">
+                </div>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">الكل</button>
+                    <button class="filter-btn" data-filter="work">عمل</button>
+                    <button class="filter-btn" data-filter="study">دراسة</button>
+                    <button class="filter-btn" data-filter="ideas">أفكار</button>
+                    <button class="filter-btn" data-filter="personal">شخصي</button>
+                </div>
+            </div>
+
+            <!-- Sort Options -->
+            <div class="sort-container">
+                <label>ترتيب:</label>
+                <select id="sortSelect" class="sort-select">
+                    <option value="date-desc">الأحدث أولاً</option>
+                    <option value="date-asc">الأقدم أولاً</option>
+                    <option value="title">حسب العنوان</option>
+                    <option value="importance">حسب الأهمية</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- Stats Section -->
+        <section class="stats-section">
+            <div class="stat-card">
+                <i class="fas fa-sticky-note"></i>
+                <div class="stat-info">
+                    <span class="stat-label">إجمالي الملاحظات</span>
+                    <span class="stat-value" id="totalNotes">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-tasks"></i>
+                <div class="stat-info">
+                    <span class="stat-label">المهام المكملة</span>
+                    <span class="stat-value" id="completedTasks">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-fire"></i>
+                <div class="stat-info">
+                    <span class="stat-label">سلسلة الإنتاجية</span>
+                    <span class="stat-value" id="streakDays">0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Notes Container -->
+        <main class="notes-container" id="notesContainer">
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>لا توجد ملاحظات بعد</h3>
+                <p>ابدأ بإنشاء ملاحظة جديدة</p>
+            </div>
+        </main>
+
+        <!-- Floating Action Button -->
+        <button id="addNoteBtn" class="fab" title="إضافة ملاحظة جديدة">
+            <i class="fas fa-plus"></i>
+        </button>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">ملاحظة جديدة</h2>
+                <button class="modal-close" id="closeModalBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form id="noteForm" class="note-form">
+                <div class="form-group">
+                    <label for="noteTitle">العنوان</label>
+                    <input type="text" id="noteTitle" placeholder="أدخل عنوان الملاحظة" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="noteContent">المحتوى</label>
+                    <textarea id="noteContent" placeholder="أدخل محتوى الملاحظة" rows="6" required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="noteCategory">التصنيف</label>
+                        <select id="noteCategory" class="form-select">
+                            <option value="personal">شخصي</option>
+                            <option value="work">عمل</option>
+                            <option value="study">دراسة</option>
+                            <option value="ideas">أفكار</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="noteColor">اللون</label>
+                        <div class="color-picker">
+                            <input type="color" id="noteColor" value="#FFE5B4">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="noteImportance">الأهمية</label>
+                        <select id="noteImportance" class="form-select">
+                            <option value="low">منخفضة</option>
+                            <option value="medium">متوسطة</option>
+                            <option value="high">عالية</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="noteReminder">التذكير</label>
+                    <input type="datetime-local" id="noteReminder">
+                </div>
+
+                <div class="form-group checkbox">
+                    <label for="noteTask">
+                        <input type="checkbox" id="noteTask">
+                        تحويل إلى مهمة يومية
+                    </label>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> حفظ الملاحظة
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content settings-modal">
+            <div class="modal-header">
+                <h2>الإعدادات</h2>
+                <button class="modal-close" id="closeSettingsBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="settings-content">
+                <div class="settings-section">
+                    <h3>الأمان</h3>
+                    <div class="settings-item">
+                        <label>كلمة المرور:</label>
+                        <input type="password" id="settingsPassword" placeholder="أدخل كلمة مرور جديدة">
+                        <button id="changePasswordBtn" class="btn btn-small">تغيير</button>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>التصدير والاستيراد</h3>
+                    <div class="settings-buttons">
+                        <button id="exportBtn" class="btn btn-secondary">
+                            <i class="fas fa-download"></i> تصدير الملاحظات
+                        </button>
+                        <button id="importBtn" class="btn btn-secondary">
+                            <i class="fas fa-upload"></i> استيراد الملاحظات
+                        </button>
+                    </div>
+                    <input type="file" id="importFile" style="display: none;" accept=".json">
+                </div>
+
+                <div class="settings-section">
+                    <h3>البيانات</h3>
+                    <div class="settings-buttons">
+                        <button id="clearAllBtn" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> حذف جميع البيانات
+                        </button>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>عن التطبيق</h3>
+                    <p>تطبيق الملاحظات الذكي v1.0</p>
+                    <p>تم التطوير بواسطة zbouzit030-bit</p>
+                    <p style="font-size: 12px; color: var(--text-secondary);">جميع البيانات محفوظة محليًا في جهازك</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <div id="confirmDialog" class="modal">
+        <div class="modal-content confirm-modal">
+            <div class="confirm-icon">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <h2 id="confirmTitle">تأكيد</h2>
+            <p id="confirmMessage"></p>
+            <div class="confirm-buttons">
+                <button id="confirmYesBtn" class="btn btn-danger">نعم، تأكيد</button>
+                <button id="confirmNoBtn" class="btn btn-secondary">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
